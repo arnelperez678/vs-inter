@@ -1,0 +1,156 @@
+1 forms 1
+
+        private void btnLogIn_Click(object sender, EventArgs e)
+        {
+            // Get value from input and remove extra spaces
+            string username = txtUsername.Text.Trim();
+            string password = txtPassword.Text.Trim();
+
+            if (username == "" || password == "")
+            {
+                MessageBox.Show("Please enter username or password");
+                return;
+            }
+
+            //create database connection object/variable
+            DBConnect db = new DBConnect();
+
+            try
+            {
+                db.Open(); //open database conection
+
+                //count matching username and password
+                string query = "SELECT COUNT(*) FROM student_account WHERE username=@username AND password=@password";
+
+                //it will make our query ready for execution
+                MySql.Data.MySqlClient.MySqlCommand cmd = new MySql.Data.MySqlClient.MySqlCommand(query, db.Connection);
+
+                cmd.Parameters.AddWithValue("@username", username);
+                cmd.Parameters.AddWithValue("@password", password);
+
+                //query execution and get result (number of matched records)
+                cmd.ExecuteScalar();
+                int count =Convert.ToInt32(cmd.ExecuteScalar());
+
+                cmd.Dispose();
+
+                //If count is equal to zero, it means matched record is zero
+                if (count == 0)
+                {
+                    MessageBox.Show("Invalid username or password.");
+                }
+                else
+                {
+                    MessageBox.Show("LogIn Successfull!");
+
+                    new frmDashboard().Show();
+                    this.Hide();
+                }
+
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.ToString());
+            }
+            finally
+            {
+                db.Close(); //close database connection 
+            }
+        }
+    }
+}
+ 
+
+2.DBCONNECT
+
+    public class DBConnect
+    {
+        private MySqlConnection connection = new MySqlConnection(
+            "server=localhost;user=root;database=db_studentmanagement;port=3306;password=;"
+        );
+
+        public MySqlConnection Connection => connection;
+
+        public void Open()
+        {
+            try { if (connection.State != System.Data.ConnectionState.Open) connection.Open(); }
+            catch (System.Exception ex) { MessageBox.Show("Connection Error: " + ex.Message); }
+        }
+
+        public void Close()
+        {
+            try { if (connection.State != System.Data.ConnectionState.Closed) connection.Close(); }
+            catch (System.Exception ex) { MessageBox.Show("Connection Error: " + ex.Message); }
+        }
+    }
+}
+
+
+3. SAVERECORD
+        private void btnSaveRecord_Click(object sender, EventArgs e)
+        {
+            string username = txtUsername.Text.Trim();
+            string password = txtPassword.Text.Trim();
+
+            string firstname = txtFirstname.Text.Trim();
+            string lastname = txtLastname.Text.Trim();
+            string course = cmbCourse.Text.Trim();
+            string section = cmbSection.Text.Trim();
+
+            DBConnect db = new DBConnect();
+
+            try
+            {
+                db.Open();
+                string query = "INSERT INTO student_account (username, password, firstname, lastname, section, course) VALUES (@usernameValue, @passwordValue, @firstnameValue, @lastnameValue, @sectionValue, @courseValue)";
+                
+                //It will make our query ready
+                MySql.Data.MySqlClient.MySqlCommand cmd = new MySql.Data.MySqlClient.MySqlCommand(query, db.Connection);
+
+                cmd.Parameters.AddWithValue("@usernameValue", username);
+                cmd.Parameters.AddWithValue("@passwordValue", password);
+                cmd.Parameters.AddWithValue("@firstnameValue", firstname);
+                cmd.Parameters.AddWithValue("@lastnameValue", lastname);
+                cmd.Parameters.AddWithValue("@sectionValue", section);
+                cmd.Parameters.AddWithValue("@courseValue", course);
+
+                cmd.ExecuteNonQuery();
+                MessageBox.Show("Add Successfully!");
+            }
+            catch
+            {
+
+            }
+            finally
+            {
+                db.Close();
+            }
+
+        }
+    }
+}
+
+
+4.frmDashboard
+
+    public partial class frmDashboard : Form
+    {
+        public frmDashboard()
+        {
+            InitializeComponent();
+        }
+
+        private void btnRegisterStudent_Click(object sender, EventArgs e)
+        {
+            new frmRegisterStudent().Show();
+            
+        }
+
+        private void btnStudentList_Click(object sender, EventArgs e)
+        {
+            new frmStudentList().Show();
+            
+        }
+    }
+}
+
